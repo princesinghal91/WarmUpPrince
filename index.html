@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AetherCook // Personal AI Cooking Planner & To-Do List</title>
+    <meta name="description" content="Generate budget-friendly daily cooking schedules, grocery lists, and step-by-step cooking timelines with active timers.">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-10 pb-6 border-b border-slate-800">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight text-gradient">AETHERCOOK</h1>
+                <p class="text-sm text-slate-400 mt-1">Smart Cooking Assistant & Timeline Optimizer</p>
+            </div>
+            <div>
+                <!-- Reset Settings button -->
+                <button id="btn-reset-plan" class="btn btn-secondary text-xs py-2 px-4 flex items-center gap-2">
+                    ⚙️ Reconfigure Planner
+                </button>
+            </div>
+        </header>
+
+        <!-- Screen 1: Setup Wizard -->
+        <section id="wizard-screen" class="glass-panel wizard-container">
+            <h2 class="wizard-title text-gradient">Personalize Your Cooking Flow</h2>
+            <p class="wizard-subtitle">Enter your preferences to auto-generate a custom budget-friendly meal timeline and cooking checklist.</p>
+            
+            <div class="form-group">
+                <label class="form-label">Dietary Preference</label>
+                <div class="diet-grid">
+                    <label class="radio-card">
+                        <input type="radio" name="diet" value="veg" checked>
+                        <div class="radio-content">
+                            <span class="radio-icon">🥗</span>
+                            <span class="radio-title">Vegetarian</span>
+                            <span class="radio-desc">Plant-based & dairy</span>
+                        </div>
+                    </label>
+                    <label class="radio-card">
+                        <input type="radio" name="diet" value="vegan">
+                        <div class="radio-content">
+                            <span class="radio-icon">🌱</span>
+                            <span class="radio-title">Vegan</span>
+                            <span class="radio-desc">Strictly plant-based</span>
+                        </div>
+                    </label>
+                    <label class="radio-card">
+                        <input type="radio" name="diet" value="non-veg">
+                        <div class="radio-content">
+                            <span class="radio-icon">🍗</span>
+                            <span class="radio-title">Non-Vegetarian</span>
+                            <span class="radio-desc">Includes meats & eggs</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Budget Range</label>
+                <div class="budget-grid">
+                    <label class="radio-card">
+                        <input type="radio" name="budget" value="thrifty" checked>
+                        <div class="radio-content">
+                            <span class="radio-icon">🪙</span>
+                            <span class="radio-title">Thrifty Saver</span>
+                            <span class="radio-desc">Super affordable, under $2/meal</span>
+                        </div>
+                    </label>
+                    <label class="radio-card">
+                        <input type="radio" name="budget" value="moderate">
+                        <div class="radio-content">
+                            <span class="radio-icon">💳</span>
+                            <span class="radio-title">Moderate</span>
+                            <span class="radio-desc">Balanced, standard pantry items</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <button id="btn-generate-plan" class="btn btn-primary mt-4">
+                ✨ Generate Cooking Planner & To-Do List
+            </button>
+        </section>
+
+        <!-- Screen 2: Loading State -->
+        <section id="loading-screen" class="glass-panel loading-box hidden">
+            <div class="spinner-ring"></div>
+            <h3 class="text-xl font-bold text-slate-100">Cooking AI at Work</h3>
+            <p class="text-sm text-slate-400 mt-2">Optimizing ingredient ratios and sequencing step timelines...</p>
+            
+            <div id="loading-logs" class="log-terminal">
+                <!-- Appended dynamically in JS -->
+            </div>
+        </section>
+
+        <!-- Screen 3: Main Dashboard -->
+        <section id="dashboard-screen" class="hidden">
+            
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                
+                <!-- Left Column: Meal Flow & Grocery List -->
+                <div class="space-y-6">
+                    
+                    <!-- Meal Flow Card -->
+                    <div class="glass-panel p-6">
+                        <h2 class="text-lg font-bold text-slate-200 mb-4 flex items-center gap-2">
+                            🍽️ Daily Meal Flow
+                        </h2>
+                        
+                        <div class="meal-flow-list">
+                            <!-- Breakfast -->
+                            <div>
+                                <h4 class="text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-2">Breakfast</h4>
+                                <div id="meal-breakfast-card" class="meal-card">
+                                    <!-- Dynamic content -->
+                                </div>
+                            </div>
+                            <!-- Lunch -->
+                            <div>
+                                <h4 class="text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-2">Lunch</h4>
+                                <div id="meal-lunch-card" class="meal-card">
+                                    <!-- Dynamic content -->
+                                </div>
+                            </div>
+                            <!-- Dinner -->
+                            <div>
+                                <h4 class="text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-2">Dinner</h4>
+                                <div id="meal-dinner-card" class="meal-card">
+                                    <!-- Dynamic content -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grocery list Card -->
+                    <div class="glass-panel p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-bold text-slate-200 flex items-center gap-2">
+                                🛒 Aggregate Grocery List
+                            </h2>
+                            <div class="text-right">
+                                <span class="text-xs text-slate-400 block font-semibold uppercase">Estimated Cost</span>
+                                <span id="grocery-cost-estimate" class="text-lg font-extrabold text-indigo-300 font-mono">$0.00</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Dynamic items -->
+                        <div id="grocery-list-items">
+                            <!-- Dynamic lists -->
+                        </div>
+
+                        <!-- Add Custom Grocery Item -->
+                        <div class="mt-6 border-t border-slate-800 pt-4">
+                            <h4 class="text-xs font-bold text-slate-400 uppercase mb-2">Add Custom Grocery Item</h4>
+                            <div class="flex gap-2">
+                                <input type="text" id="input-grocery-name" class="input-field" placeholder="e.g. Milk, Bananas, Eggs">
+                                <button id="btn-add-grocery-item" class="btn btn-secondary px-4 py-2 text-sm">
+                                    ➕ Add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Column: Cooking Step-by-Step To-Do List -->
+                <div>
+                    <div class="glass-panel p-6 h-full">
+                        <h2 class="text-lg font-bold text-slate-200 mb-2 flex items-center gap-2">
+                            📋 Cooking To-Do Checklist
+                        </h2>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            A sequenced list of kitchen preparation and cooking tasks for your day. Check off steps as you go and use built-in timers for simmering or baking.
+                        </p>
+
+                        <!-- Cooking step items flow -->
+                        <div id="cooking-steps-flow">
+                            <!-- Dynamic step list -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- Floating Countdown Timer Bar -->
+    <div id="floating-timer-bar" class="timer-bar hidden">
+        <div id="timer-progress-fill" class="timer-progress"></div>
+        <div class="flex items-center justify-between gap-4">
+            <div class="flex-1 min-w-0">
+                <span class="text-[10px] text-indigo-400 font-bold uppercase tracking-wider block">Cooking Timer Active</span>
+                <span id="timer-step-title" class="text-xs text-slate-200 truncate font-semibold block">Step Title ...</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span id="timer-countdown" class="text-xl font-bold font-mono text-indigo-300 tracking-wider">00:00</span>
+                <div class="flex gap-1.5">
+                    <button id="timer-play-pause" class="btn btn-secondary text-xs px-2.5 py-1.5">
+                        ⏸ Pause
+                    </button>
+                    <button id="timer-stop" class="btn btn-secondary text-xs px-2.5 py-1.5 hover:bg-rose-950 hover:text-rose-400">
+                        ⏹ Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Meal Modal -->
+    <div id="custom-meal-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-slate-200">Customize / Edit Meal</h3>
+                <button id="modal-close-btn" class="text-slate-400 hover:text-slate-200 text-lg">✕</button>
+            </div>
+            
+            <form id="custom-meal-form" class="space-y-4">
+                <div>
+                    <label class="form-label text-xs">Meal Name</label>
+                    <input type="text" id="custom-title" class="input-field" placeholder="e.g. Garlic Fried Tofu" required>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="form-label text-xs">Prep Time (mins)</label>
+                        <input type="number" id="custom-prep" class="input-field" placeholder="5" min="0">
+                    </div>
+                    <div>
+                        <label class="form-label text-xs">Cook Time (mins)</label>
+                        <input type="number" id="custom-cook" class="input-field" placeholder="10" min="0">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label text-xs">Ingredients (one per line)</label>
+                    <p class="text-[10px] text-slate-500 mb-1">Format: <b>[qty] [unit] [name] [[Category]]</b> (e.g. <i>1.5 cup Brown Rice [Pantry]</i>)</p>
+                    <textarea id="custom-ingredients-text" class="input-field font-mono text-xs" rows="5" placeholder="e.g. 1.5 cup Rice [Pantry]"></textarea>
+                </div>
+
+                <div>
+                    <label class="form-label text-xs">Cooking Steps (one per line)</label>
+                    <p class="text-[10px] text-slate-500 mb-1">Format: <b>[Step Title]: [detail] ([duration in seconds]s)</b> (e.g. <i>Sauté Tofu: fry cubes until golden brown (300s)</i>)</p>
+                    <textarea id="custom-steps-text" class="input-field font-mono text-xs" rows="5" placeholder="e.g. Wash Rice: rinse under cold water (60s)"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-800">
+                    <button type="button" class="btn btn-secondary px-4 py-2 text-sm" onclick="hideCustomMealModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-5 py-2 text-sm w-auto">Save & Generate</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
